@@ -1,0 +1,485 @@
+{
+  "tools": [
+    {
+      "name": "download",
+      "title": "下载视频、音乐或图片",
+      "description": "Download a video, audio or image from a web page to the user's computer and add it to the Captae library. YouTube, Bilibili and 1500+ other sites go through yt-dlp, direct media links through aria2 with multiple connections, and M3U8 streams are merged into an MP4 automatically. By default it waits for the download to finish and returns the file path.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Video page URL, direct media link or m3u8 URL"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Maximum resolution, such as 1080p or 720p. Leave it out for the best available"
+          },
+          "format": {
+            "type": "string",
+            "description": "MP4 / WebM / MKV; for audio only, MP3 / AAC / FLAC",
+            "default": "MP4"
+          },
+          "audio_only": {
+            "type": "boolean",
+            "default": false
+          },
+          "output_dir": {
+            "type": "string",
+            "description": "Folder to save to. Leave it out to save by type to Movies / Music / Pictures › Captae"
+          },
+          "preset": {
+            "type": "string",
+            "description": "Process the file with one of the user's presets (see preset_list)"
+          },
+          "wait": {
+            "type": "boolean",
+            "default": true,
+            "description": "Wait for the download to finish before returning. With false, the job id is returned right away"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Entries to download from a playlist or a post with several videos: the entries[].id or the number n returned earlier, or [\"all\"] for all of them. If left out and the link is a list, the call first returns status=choose with entries, so you (or the user) can choose"
+          },
+          "record_live": {
+            "type": "boolean",
+            "default": false,
+            "description": "If the link is a live stream in progress, record it from now on. Recording stops automatically after max_minutes, the recorded part is saved as a playable file in the library, and its path is returned (it also returns early if the stream ends or the user clicks “Stop and save” in Captae). Without it, a live stream stops the download with error code live"
+          },
+          "max_minutes": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 180,
+            "default": 10,
+            "description": "Maximum length in minutes when recording a live stream (record_live: true). Decimals are allowed. Defaults to 10 minutes, at most 180; more than 180 fails with BAD_ARGS"
+          },
+          "ytdlp_args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "[Advanced mode] Extra yt-dlp arguments"
+          },
+          "aria2_args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "[Advanced mode] Extra aria2c arguments"
+          },
+          "aria2_threads": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16,
+            "description": "[Advanced mode] Number of aria2 threads"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "readOnly": false
+    },
+    {
+      "name": "convert",
+      "title": "转换文件格式",
+      "description": "Convert a local video, audio or image file to another format with ffmpeg. Video: MP4 / WebM / MOV / ProRes 422; audio: MP3 / AAC / FLAC / WAV; images: PNG / JPG / WebP / AVIF. When only the container needs to change, it doesn't re-encode. The result is added to the library.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Local file path"
+          },
+          "asset_id": {
+            "type": "integer",
+            "description": "Id of an item in the Captae library (from library_query)"
+          },
+          "format": {
+            "type": "string",
+            "description": "Target format, such as MP4, ProRes 422, MP3 or WebP"
+          },
+          "output_dir": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string",
+            "description": "Full path of the output file, including the file name. If left out, it's named automatically and saved next to the original file or in output_dir. If this file already exists, the call fails with OUTPUT_EXISTS; in normal mode Captae never overwrites files"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "default": false,
+            "description": "[Advanced mode] Overwrite the file given in output if it already exists (the original file itself can never be overwritten)"
+          },
+          "ffmpeg_args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "[Advanced mode] Extra ffmpeg arguments, added before the output file"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "readOnly": false
+    },
+    {
+      "name": "subtitle",
+      "title": "下载字幕或自动生成字幕",
+      "description": "Get subtitles for a video: it downloads the site's own subtitles first, and if there are none, transcribes the speech locally with faster-whisper. It can export SRT / VTT / TXT, translate, and burn the subtitles into the video. The recognized text is saved to the library for search.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Local file path"
+          },
+          "asset_id": {
+            "type": "integer",
+            "description": "Id of an item in the Captae library (from library_query)"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "platform",
+              "whisper"
+            ],
+            "default": "auto"
+          },
+          "language": {
+            "type": "string",
+            "description": "Language code, such as zh or en. Leave it out to detect it automatically"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "srt",
+              "vtt",
+              "txt"
+            ],
+            "default": "srt"
+          },
+          "translate_to": {
+            "type": "string",
+            "description": "Language to translate into. Requires the user to set up a translation service in Captae's settings"
+          },
+          "burn": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also make a copy of the video with the subtitles burned in"
+          },
+          "output": {
+            "type": "string",
+            "description": "Full path of the subtitle file, including the file name. If left out, it's named automatically and saved next to the original file or in output_dir. If this file already exists, the call fails with OUTPUT_EXISTS; in normal mode Captae never overwrites files"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "default": false,
+            "description": "[Advanced mode] Overwrite the file given in output if it already exists (the original file itself can never be overwritten)"
+          }
+        }
+      },
+      "readOnly": false
+    },
+    {
+      "name": "trim",
+      "title": "截取视频片段",
+      "description": "Cut a clip from a video by start and end time, optionally removing the audio or changing the resolution. By default it cuts quickly at keyframes; with precise=true it's frame-accurate (re-encodes).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Local file path"
+          },
+          "asset_id": {
+            "type": "integer",
+            "description": "Id of an item in the Captae library (from library_query)"
+          },
+          "start": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Start time: seconds, or mm:ss / hh:mm:ss"
+          },
+          "end": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "End time"
+          },
+          "mute": {
+            "type": "boolean",
+            "default": false
+          },
+          "precise": {
+            "type": "boolean",
+            "default": false
+          },
+          "height": {
+            "type": "integer",
+            "description": "Output height, such as 720"
+          },
+          "replace_audio": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Replace the audio with another sound: an audio item id or a local audio file path. If it's shorter than the clip, silence is added at the end"
+          },
+          "output_dir": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string",
+            "description": "Full path of the output file, including the file name. If left out, it's named automatically and saved next to the original file or in output_dir. If this file already exists, the call fails with OUTPUT_EXISTS; in normal mode Captae never overwrites files"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "default": false,
+            "description": "[Advanced mode] Overwrite the file given in output if it already exists (the original file itself can never be overwritten)"
+          },
+          "ffmpeg_args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "[Advanced mode] Extra ffmpeg arguments, added before the output file"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "readOnly": false
+    },
+    {
+      "name": "concat",
+      "title": "把几段视频拼成一个",
+      "description": "Join several videos into one, in order. If codec, resolution and frame rate all match, they're joined losslessly; otherwise the frame size and frame rate are matched to the first video and the result is re-encoded to MP4. The result is added to the library.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "description": "Videos to join, in playback order. Each item is a library item id (an integer, from library_query) or a local file path"
+          },
+          "output_dir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inputs"
+        ]
+      },
+      "readOnly": false
+    },
+    {
+      "name": "library_query",
+      "title": "在素材库里找东西",
+      "description": "Search the user's local Captae library. Keywords match titles, descriptions, tags, sources and subtitle text; results can be filtered by type, source site, format, date and tags.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Keywords"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "video",
+              "audio",
+              "image",
+              "page",
+              "site",
+              "web"
+            ],
+            "description": "page: a web page saved from the browser extension (one self-contained HTML file); site: a site cloned by the browser extension (a folder); web: page and site together"
+          },
+          "source": {
+            "type": "string",
+            "description": "Source site as shown in the library, such as YouTube, 哔哩哔哩 (Bilibili) or blender.org"
+          },
+          "format": {
+            "type": "string",
+            "description": "Such as MP4, MP3 or JPG"
+          },
+          "days": {
+            "type": "integer",
+            "description": "Downloaded within the last N days"
+          },
+          "since": {
+            "type": "string",
+            "description": "Downloaded on or after this date (YYYY-MM-DD)"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "category": {
+            "type": "string",
+            "description": "Only items in this category (the name from library_categories)"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 20,
+            "maximum": 200
+          }
+        }
+      },
+      "readOnly": true
+    },
+    {
+      "name": "library_categories",
+      "title": "查看素材库的分类",
+      "description": "List the categories of the user's library (like folders: each item is in at most one), with how many items each has and how many are uncategorized.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "readOnly": true
+    },
+    {
+      "name": "library_set_category",
+      "title": "把素材放进分类",
+      "description": "Put an item of the library into a category by name. A category that doesn't exist yet is created. Use an empty name to make the item uncategorized. Captae's automatic sorting won't move items you place this way.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Local file path"
+          },
+          "asset_id": {
+            "type": "integer",
+            "description": "Id of an item in the Captae library (from library_query)"
+          },
+          "category": {
+            "type": "string",
+            "description": "Category name; empty to remove the item from its category"
+          }
+        },
+        "required": [
+          "category"
+        ]
+      },
+      "readOnly": false
+    },
+    {
+      "name": "library_add_tag",
+      "title": "给素材加标签",
+      "description": "Add tags to an item in the library.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Local file path"
+          },
+          "asset_id": {
+            "type": "integer",
+            "description": "Id of an item in the Captae library (from library_query)"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "tags"
+        ]
+      },
+      "readOnly": false
+    },
+    {
+      "name": "preset_run",
+      "title": "使用你的预设",
+      "description": "Run one of the user's presets (a saved workflow) by name. With url, it runs the whole workflow starting with the download; with path or asset_id, it runs the steps after the download on an existing file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Local file path"
+          },
+          "asset_id": {
+            "type": "integer",
+            "description": "Id of an item in the Captae library (from library_query)"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "readOnly": false
+    },
+    {
+      "name": "preset_list",
+      "title": "查看有哪些预设",
+      "description": "List the presets the user allows AI to use, with their steps.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "readOnly": true
+    },
+    {
+      "name": "share_video",
+      "title": "把视频整理成文字稿和关键帧",
+      "description": "Turn a video into material an AI can read directly: the full transcript (with timestamps), several key frame images and metadata. Use it to understand what a video is about without processing the video yourself.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Local file path"
+          },
+          "asset_id": {
+            "type": "integer",
+            "description": "Id of an item in the Captae library (from library_query)"
+          },
+          "url": {
+            "type": "string"
+          },
+          "max_frames": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "How many key frames to capture. Leave it out to let Captae choose by length (6 to 12, about one every 20 seconds)."
+          },
+          "language": {
+            "type": "string"
+          }
+        }
+      },
+      "readOnly": false
+    }
+  ]
+}

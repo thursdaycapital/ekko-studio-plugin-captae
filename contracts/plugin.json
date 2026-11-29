@@ -1,0 +1,1427 @@
+{
+  "schemaVersion": 1,
+  "description": "Identity-scoped Captae media plugin. Native result metadata uses open JSON objects; all requests, task envelopes and file transport have explicit bounds.",
+  "models": {
+    "empty": {
+      "type": "null",
+      "description": "No input."
+    },
+    "noArgs": {
+      "type": "object",
+      "description": "Tool call without parameters.",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "download": {
+      "type": "object",
+      "description": "Download HTTP(S) media into this caller’s local library.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "HTTP(S) URL without embedded credentials.",
+          "maxLength": 8192
+        },
+        "format": {
+          "type": "string",
+          "description": "Output container or audio format.",
+          "maxLength": 4096,
+          "enum": [
+            "mp4",
+            "mkv",
+            "webm",
+            "mp3",
+            "m4a",
+            "wav"
+          ]
+        },
+        "resolution": {
+          "type": "string",
+          "description": "Maximum video height as a decimal integer, or best.",
+          "maxLength": 8
+        },
+        "audio_only": {
+          "type": "boolean",
+          "description": "Extract audio instead of video."
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "convert": {
+      "type": "object",
+      "description": "Convert a library asset to another media format.",
+      "properties": {
+        "asset_id": {
+          "type": "integer",
+          "description": "Asset id from this caller’s Captae library.",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "format": {
+          "type": "string",
+          "description": "Target media format.",
+          "maxLength": 4096,
+          "enum": [
+            "mp4",
+            "mkv",
+            "webm",
+            "mov",
+            "mp3",
+            "m4a",
+            "wav",
+            "flac",
+            "ogg",
+            "gif"
+          ]
+        }
+      },
+      "required": [
+        "asset_id",
+        "format"
+      ],
+      "additionalProperties": false
+    },
+    "trim": {
+      "type": "object",
+      "description": "Create a new clip without overwriting the source.",
+      "properties": {
+        "asset_id": {
+          "type": "integer",
+          "description": "Asset id from this caller’s Captae library.",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "start": {
+          "type": "string",
+          "description": "Start time in seconds or HH:MM:SS.mmm.",
+          "maxLength": 24
+        },
+        "end": {
+          "type": "string",
+          "description": "End time, strictly after start.",
+          "maxLength": 24
+        },
+        "mute": {
+          "type": "boolean",
+          "description": "Remove the audio track."
+        },
+        "precise": {
+          "type": "boolean",
+          "description": "Re-encode for accurate boundaries."
+        }
+      },
+      "required": [
+        "asset_id",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "concat": {
+      "type": "object",
+      "description": "Concatenate selected library assets in the given order.",
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "description": "Two to twenty asset ids.",
+          "items": {
+            "type": "integer",
+            "description": "Asset id from this caller’s Captae library.",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "subtitle": {
+      "type": "object",
+      "description": "Extract platform subtitles; automatic mode may require separately installed local Whisper.",
+      "properties": {
+        "asset_id": {
+          "type": "integer",
+          "description": "Asset id from this caller’s Captae library.",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "source": {
+          "type": "string",
+          "description": "Subtitle source.",
+          "maxLength": 4096,
+          "enum": [
+            "platform",
+            "auto"
+          ]
+        },
+        "language": {
+          "type": "string",
+          "description": "ASCII BCP-47 language code, e.g. en, zh-Hans.",
+          "maxLength": 35
+        },
+        "format": {
+          "type": "string",
+          "description": "Subtitle export format.",
+          "maxLength": 4096,
+          "enum": [
+            "srt",
+            "vtt",
+            "txt"
+          ]
+        }
+      },
+      "required": [
+        "asset_id"
+      ],
+      "additionalProperties": false
+    },
+    "share_video": {
+      "type": "object",
+      "description": "Prepare transcript and keyframe bundle for an assistant. Missing transcript is explicitly reported.",
+      "properties": {
+        "asset_id": {
+          "type": "integer",
+          "description": "Asset id from this caller’s Captae library.",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "max_frames": {
+          "type": "integer",
+          "description": "Maximum frames.",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "language": {
+          "type": "string",
+          "description": "ASCII BCP-47 language code.",
+          "maxLength": 35
+        }
+      },
+      "required": [
+        "asset_id"
+      ],
+      "additionalProperties": false
+    },
+    "library_add_tag": {
+      "type": "object",
+      "description": "Add a tag to an asset.",
+      "properties": {
+        "asset_id": {
+          "type": "integer",
+          "description": "Asset id from this caller’s Captae library.",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "tag": {
+          "type": "string",
+          "description": "User tag.",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "asset_id",
+        "tag"
+      ],
+      "additionalProperties": false
+    },
+    "library_set_category": {
+      "type": "object",
+      "description": "Assign a library asset to a category by name, creating the category if needed.",
+      "properties": {
+        "asset_id": {
+          "type": "integer",
+          "description": "Asset id from this caller’s Captae library.",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "category": {
+          "type": "string",
+          "description": "Category name; empty string clears the category.",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "asset_id",
+        "category"
+      ],
+      "additionalProperties": false
+    },
+    "preset_run": {
+      "type": "object",
+      "description": "Run a scoped media recipe on exactly one library asset or HTTP(S) URL.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "An available name returned by presets.",
+          "maxLength": 100
+        },
+        "asset_id": {
+          "type": "integer",
+          "description": "Asset id from this caller’s Captae library.",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "url": {
+          "type": "string",
+          "description": "HTTP(S) URL without embedded credentials.",
+          "maxLength": 8192
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "libraryInput": {
+      "type": "object",
+      "description": "Search this caller’s persistent media library.",
+      "properties": {
+        "q": {
+          "type": "string",
+          "description": "Text search, title, tag or subtitle text.",
+          "maxLength": 300
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum rows.",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Zero-based starting row.",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "type": {
+          "type": "string",
+          "description": "Optional media type filter.",
+          "maxLength": 4096,
+          "enum": [
+            "video",
+            "audio",
+            "image"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "assetInput": {
+      "type": "object",
+      "description": "An asset in the caller’s library.",
+      "properties": {
+        "assetId": {
+          "type": "integer",
+          "description": "Asset id from this caller’s Captae library.",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "assetId"
+      ],
+      "additionalProperties": false
+    },
+    "assetResult": {
+      "type": "object",
+      "description": "Metadata for an actual library asset.",
+      "properties": {},
+      "required": [],
+      "additionalProperties": true
+    },
+    "assetFileInput": {
+      "type": "object",
+      "description": "Read a chunk of a scoped thumbnail or media file.",
+      "properties": {
+        "assetId": {
+          "type": "integer",
+          "description": "Asset id from this caller’s Captae library.",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "kind": {
+          "type": "string",
+          "description": "Preview representation.",
+          "maxLength": 4096,
+          "enum": [
+            "thumbnail",
+            "preview",
+            "original"
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Byte position, default zero.",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "assetId",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "preferences": {
+      "type": "object",
+      "description": "Download defaults and assistant access for this workspace.",
+      "properties": {
+        "format": {
+          "type": "string",
+          "description": "Default download format.",
+          "maxLength": 4096,
+          "enum": [
+            "mp4",
+            "mkv",
+            "webm",
+            "mp3",
+            "m4a",
+            "wav"
+          ]
+        },
+        "resolution": {
+          "type": "string",
+          "description": "Default maximum resolution.",
+          "maxLength": 4096,
+          "enum": [
+            "best",
+            "2160",
+            "1440",
+            "1080",
+            "720",
+            "480",
+            "360"
+          ]
+        },
+        "parallel": {
+          "type": "integer",
+          "description": "Maximum concurrent download tasks.",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "assistant": {
+          "type": "boolean",
+          "description": "Allow Studio assistants to use Captae tools."
+        }
+      },
+      "required": [
+        "format",
+        "resolution",
+        "parallel",
+        "assistant"
+      ],
+      "additionalProperties": false
+    },
+    "presetName": {
+      "type": "object",
+      "description": "A named media recipe.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Recipe name.",
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "savePreset": {
+      "type": "object",
+      "description": "Save a recipe with at most five validated media commands.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Recipe name.",
+          "maxLength": 80
+        },
+        "steps": {
+          "type": "array",
+          "description": "Validated media operations in order.",
+          "items": {
+            "type": "object",
+            "description": "Recipe step.",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "description": "Operation.",
+                "maxLength": 4096,
+                "enum": [
+                  "convert",
+                  "trim",
+                  "subtitle",
+                  "share_video"
+                ]
+              },
+              "args": {
+                "type": "object",
+                "description": "Operation arguments, excluding library identity and paths. Checked against the selected recipe operation before saving.",
+                "properties": {},
+                "required": [],
+                "additionalProperties": true
+              }
+            },
+            "required": [
+              "kind",
+              "args"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "name",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "presetStore": {
+      "type": "object",
+      "description": "Durable scoped recipe store.",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "description": "Store schema version.",
+          "minimum": 1,
+          "maximum": 1,
+          "enum": [
+            1
+          ]
+        },
+        "items": {
+          "type": "array",
+          "description": "Saved recipes.",
+          "items": {
+            "type": "object",
+            "description": "A saved media recipe.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Recipe name.",
+                "maxLength": 80
+              },
+              "steps": {
+                "type": "array",
+                "description": "Validated media operations in order.",
+                "items": {
+                  "type": "object",
+                  "description": "Recipe step.",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "description": "Operation.",
+                      "maxLength": 4096,
+                      "enum": [
+                        "convert",
+                        "trim",
+                        "subtitle",
+                        "share_video"
+                      ]
+                    },
+                    "args": {
+                      "type": "object",
+                      "description": "Operation arguments, excluding library identity and paths. Checked against the selected recipe operation before saving.",
+                      "properties": {},
+                      "required": [],
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 5
+              },
+              "createdAt": {
+                "type": "integer",
+                "description": "Created at Unix milliseconds.",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "updatedAt": {
+                "type": "integer",
+                "description": "Updated at Unix milliseconds.",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "name",
+              "steps",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "version",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "presets": {
+      "type": "object",
+      "description": "Recipes available within this media workspace.",
+      "properties": {
+        "items": {
+          "type": "array",
+          "description": "Available or disabled recipes.",
+          "items": {
+            "type": "object",
+            "description": "A named recipe.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Recipe name.",
+                "maxLength": 100
+              },
+              "steps": {
+                "type": "array",
+                "description": "User-facing recipe steps.",
+                "items": {
+                  "type": "string",
+                  "description": "Step label.",
+                  "maxLength": 300
+                },
+                "maxItems": 30
+              },
+              "available": {
+                "type": "boolean",
+                "description": "Current installation can safely execute this recipe."
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why execution is unavailable.",
+                "maxLength": 1000
+              },
+              "custom": {
+                "type": "boolean",
+                "description": "Created by the current workspace owner."
+              }
+            },
+            "required": [
+              "name",
+              "steps",
+              "available"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "probeInput": {
+      "type": "object",
+      "description": "Inspect a media link without downloading it into the library.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "HTTP(S) URL without embedded credentials.",
+          "maxLength": 8192
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "probeResult": {
+      "type": "object",
+      "description": "Metadata and available qualities returned by the engine.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Media title.",
+          "maxLength": 1000
+        },
+        "site": {
+          "type": "string",
+          "description": "Source site.",
+          "maxLength": 300
+        },
+        "duration": {
+          "type": "number",
+          "description": "Duration in seconds.",
+          "minimum": 0
+        },
+        "size": {
+          "type": "integer",
+          "description": "Estimated file size in bytes.",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "qualities": {
+          "type": "array",
+          "description": "Available quality options.",
+          "items": {
+            "type": "object",
+            "description": "An actual quality reported by the source.",
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "Displayed quality.",
+                "maxLength": 100
+              },
+              "height": {
+                "type": "integer",
+                "description": "Pixel height.",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "bytes": {
+                "type": "integer",
+                "description": "Estimated bytes.",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 50
+        },
+        "choose": {
+          "type": "boolean",
+          "description": "The source contains multiple selectable entries."
+        }
+      },
+      "required": [
+        "qualities",
+        "choose"
+      ],
+      "additionalProperties": false
+    },
+    "id": {
+      "type": "object",
+      "description": "A task belonging to this caller.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Opaque task id.",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "start": {
+      "type": "object",
+      "description": "Start a validated operation. args is additionally checked against the model named by kind.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "Operation kind.",
+          "maxLength": 4096,
+          "enum": [
+            "download",
+            "convert",
+            "trim",
+            "concat",
+            "subtitle",
+            "share_video",
+            "library_add_tag",
+            "library_set_category",
+            "preset_run"
+          ]
+        },
+        "args": {
+          "type": "object",
+          "description": "Operation-specific arguments, validated against the named operation schema.",
+          "properties": {},
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "kind",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    "accepted": {
+      "type": "object",
+      "description": "Task was durably accepted, not necessarily completed.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Task id.",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "description": "Durable task record; restart interrupts unfinished work without silently replaying it.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Opaque task id.",
+          "maxLength": 64
+        },
+        "kind": {
+          "type": "string",
+          "description": "Operation kind.",
+          "maxLength": 4096,
+          "enum": [
+            "download",
+            "convert",
+            "trim",
+            "concat",
+            "subtitle",
+            "share_video",
+            "library_add_tag",
+            "library_set_category",
+            "preset_run"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "description": "Current execution state.",
+          "maxLength": 4096,
+          "enum": [
+            "queued",
+            "running",
+            "paused",
+            "done",
+            "failed",
+            "cancelled",
+            "interrupted"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "Studio page or assistant. Existing records default to studio.",
+          "maxLength": 4096,
+          "enum": [
+            "studio",
+            "assistant"
+          ]
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Creation Unix milliseconds.",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "updatedAt": {
+          "type": "integer",
+          "description": "Last update Unix milliseconds.",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "args": {
+          "type": "object",
+          "description": "Validated original operation arguments.",
+          "properties": {},
+          "required": [],
+          "additionalProperties": true
+        },
+        "result": {
+          "type": "object",
+          "description": "Original Captae result, retained only after successful completion.",
+          "properties": {},
+          "required": [],
+          "additionalProperties": true
+        },
+        "error": {
+          "type": "string",
+          "description": "User-visible failure or interruption reason.",
+          "maxLength": 4000
+        },
+        "progress": {
+          "type": "object",
+          "description": "Native title, phase, percentage, bytes, speed and estimated seconds, only when available.",
+          "properties": {},
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "state",
+        "createdAt",
+        "updatedAt",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    "taskAction": {
+      "type": "object",
+      "description": "Control a task belonging to this caller.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Opaque task id.",
+          "maxLength": 64
+        },
+        "action": {
+          "type": "string",
+          "description": "Control operation.",
+          "maxLength": 4096,
+          "enum": [
+            "pause",
+            "resume",
+            "retry",
+            "cancel"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "actionResult": {
+      "type": "object",
+      "description": "Task control result.",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "description": "The action was accepted."
+        },
+        "id": {
+          "type": "string",
+          "description": "New task id for retry.",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "taskList": {
+      "type": "object",
+      "description": "Most recent tasks, newest first.",
+      "properties": {
+        "items": {
+          "type": "array",
+          "description": "Task records.",
+          "items": {
+            "type": "object",
+            "description": "Task record, individually validated as task.",
+            "properties": {},
+            "required": [],
+            "additionalProperties": true
+          },
+          "maxItems": 200
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "Older records were omitted."
+        }
+      },
+      "required": [
+        "items",
+        "truncated"
+      ],
+      "additionalProperties": false
+    },
+    "libraryResult": {
+      "type": "object",
+      "description": "Query result from the native library.",
+      "properties": {
+        "items": {
+          "type": "array",
+          "description": "Native asset metadata from Captae, scoped to this identity.",
+          "items": {
+            "type": "object",
+            "description": "Asset metadata, including id/title/path/format/tags.",
+            "properties": {},
+            "required": [],
+            "additionalProperties": true
+          },
+          "maxItems": 100
+        },
+        "count": {
+          "type": "integer",
+          "description": "Number of matching assets.",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "More matching rows follow this page."
+        }
+      },
+      "required": [
+        "items",
+        "truncated"
+      ],
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "object",
+      "description": "Local engine readiness and external dependency diagnosis.",
+      "properties": {
+        "ready": {
+          "type": "boolean",
+          "description": "Engine and required tools are available."
+        },
+        "version": {
+          "type": "string",
+          "description": "Plugin and upstream version.",
+          "maxLength": 100
+        },
+        "platform": {
+          "type": "string",
+          "description": "Studio server platform.",
+          "maxLength": 100
+        },
+        "dependencies": {
+          "type": "array",
+          "description": "External tool diagnosis.",
+          "items": {
+            "type": "object",
+            "description": "A tool version check.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Tool name.",
+                "maxLength": 100
+              },
+              "available": {
+                "type": "boolean",
+                "description": "The executable was found and started."
+              },
+              "version": {
+                "type": "string",
+                "description": "Version or diagnostic.",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "name",
+              "available",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 10
+        },
+        "dataDir": {
+          "type": "string",
+          "description": "This identity’s server-side media directory.",
+          "maxLength": 4096
+        },
+        "message": {
+          "type": "string",
+          "description": "Readiness or dependency guidance.",
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "ready",
+        "version",
+        "platform",
+        "dependencies",
+        "dataDir",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "ok": {
+      "type": "object",
+      "description": "Operation acknowledgement.",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "description": "Action succeeded."
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "artifactInput": {
+      "type": "object",
+      "description": "Read a bounded chunk of a completed task’s output file.",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "description": "Completed task id.",
+          "maxLength": 64
+        },
+        "path": {
+          "type": "string",
+          "description": "An exact path appearing in this task’s result.",
+          "maxLength": 4096
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Byte offset; defaults to zero.",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "taskId",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "description": "A maximum 256 KiB file chunk; no network URL or arbitrary file reads.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "File basename.",
+          "maxLength": 4096
+        },
+        "mime": {
+          "type": "string",
+          "description": "Media type.",
+          "maxLength": 100
+        },
+        "base64": {
+          "type": "string",
+          "description": "Base64 encoded bytes.",
+          "maxLength": 350000
+        },
+        "eof": {
+          "type": "boolean",
+          "description": "No bytes remain."
+        },
+        "total": {
+          "type": "integer",
+          "description": "Total byte size.",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Next byte offset.",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "name",
+        "mime",
+        "base64",
+        "eof",
+        "total",
+        "offset"
+      ],
+      "additionalProperties": false
+    },
+    "nativeList": {
+      "type": "object",
+      "description": "Read-only native metadata.",
+      "properties": {
+        "items": {
+          "type": "array",
+          "description": "Categories.",
+          "items": {
+            "type": "object",
+            "description": "Native category metadata.",
+            "properties": {},
+            "required": [],
+            "additionalProperties": true
+          },
+          "maxItems": 500
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "ledger": {
+      "type": "object",
+      "description": "Versioned durable task ledger.",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "description": "Storage schema version.",
+          "minimum": 1,
+          "maximum": 1,
+          "enum": [
+            1
+          ]
+        },
+        "tasks": {
+          "type": "array",
+          "description": "Retained task records; each is validated as task.",
+          "items": {
+            "type": "object",
+            "description": "Task record.",
+            "properties": {},
+            "required": [],
+            "additionalProperties": true
+          },
+          "maxItems": 200
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "Older completed records were pruned to keep history bounded."
+        }
+      },
+      "required": [
+        "version",
+        "tasks"
+      ],
+      "additionalProperties": false
+    },
+    "toolResult": {
+      "type": "object",
+      "description": "Studio tool result. Acceptance and completion are different states.",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "description": "Tool call succeeded."
+        },
+        "content": {
+          "type": "string",
+          "description": "Concise text result.",
+          "maxLength": 1600000
+        },
+        "data": {
+          "type": "object",
+          "description": "Structured result validated by the operation output model.",
+          "properties": {},
+          "required": [],
+          "additionalProperties": true
+        },
+        "error": {
+          "type": "string",
+          "description": "Failure reason.",
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "ok",
+        "content"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "rpc": {
+    "status": {
+      "description": "status: No input.",
+      "input": "empty",
+      "output": "status"
+    },
+    "library": {
+      "description": "library: Search this caller’s persistent media library.",
+      "input": "libraryInput",
+      "output": "libraryResult"
+    },
+    "jobs": {
+      "description": "jobs: No input.",
+      "input": "empty",
+      "output": "taskList"
+    },
+    "details": {
+      "description": "details: A task belonging to this caller.",
+      "input": "id",
+      "output": "task"
+    },
+    "start": {
+      "description": "start: Start a validated operation. args is additionally checked against the model named by kind.",
+      "input": "start",
+      "output": "accepted"
+    },
+    "cancel": {
+      "description": "cancel: A task belonging to this caller.",
+      "input": "id",
+      "output": "ok"
+    },
+    "artifact": {
+      "description": "artifact: Read a bounded chunk of a completed task’s output file.",
+      "input": "artifactInput",
+      "output": "artifact"
+    },
+    "categories": {
+      "description": "categories: No input.",
+      "input": "empty",
+      "output": "nativeList"
+    },
+    "asset": {
+      "description": "asset: An asset in the caller’s library.",
+      "input": "assetInput",
+      "output": "assetResult"
+    },
+    "asset-file": {
+      "description": "asset-file: Read a chunk of a scoped thumbnail or media file.",
+      "input": "assetFileInput",
+      "output": "artifact"
+    },
+    "preferences": {
+      "description": "preferences: No input.",
+      "input": "empty",
+      "output": "preferences"
+    },
+    "save-preferences": {
+      "description": "save-preferences: Download defaults and assistant access for this workspace.",
+      "input": "preferences",
+      "output": "ok"
+    },
+    "presets": {
+      "description": "presets: No input.",
+      "input": "empty",
+      "output": "presets"
+    },
+    "save-preset": {
+      "description": "save-preset: Save a recipe with at most five validated media commands.",
+      "input": "savePreset",
+      "output": "ok"
+    },
+    "delete-preset": {
+      "description": "delete-preset: A named media recipe.",
+      "input": "presetName",
+      "output": "ok"
+    },
+    "probe": {
+      "description": "probe: Inspect a media link without downloading it into the library.",
+      "input": "probeInput",
+      "output": "probeResult"
+    },
+    "task-action": {
+      "description": "task-action: Control a task belonging to this caller.",
+      "input": "taskAction",
+      "output": "actionResult"
+    }
+  },
+  "tools": {
+    "download": {
+      "description": "Download HTTP(S) media into this caller’s local library.",
+      "input": "download",
+      "output": "toolResult"
+    },
+    "convert": {
+      "description": "Convert a library asset to another media format.",
+      "input": "convert",
+      "output": "toolResult"
+    },
+    "trim": {
+      "description": "Create a new clip without overwriting the source.",
+      "input": "trim",
+      "output": "toolResult"
+    },
+    "concat": {
+      "description": "Concatenate selected library assets in the given order.",
+      "input": "concat",
+      "output": "toolResult"
+    },
+    "subtitle": {
+      "description": "Extract platform subtitles; automatic mode may require separately installed local Whisper.",
+      "input": "subtitle",
+      "output": "toolResult"
+    },
+    "share_video": {
+      "description": "Prepare transcript and keyframe bundle for an assistant. Missing transcript is explicitly reported.",
+      "input": "share_video",
+      "output": "toolResult"
+    },
+    "library_add_tag": {
+      "description": "Add a tag to an asset.",
+      "input": "library_add_tag",
+      "output": "toolResult"
+    },
+    "library_set_category": {
+      "description": "Assign a library asset to a category by name, creating the category if needed.",
+      "input": "library_set_category",
+      "output": "toolResult"
+    },
+    "preset_run": {
+      "description": "Run a scoped media recipe on exactly one library asset or HTTP(S) URL.",
+      "input": "preset_run",
+      "output": "toolResult"
+    },
+    "library_query": {
+      "description": "library_query for this caller’s Captae workspace.",
+      "input": "libraryInput",
+      "output": "toolResult"
+    },
+    "categories": {
+      "description": "categories for this caller’s Captae workspace.",
+      "input": "noArgs",
+      "output": "toolResult"
+    },
+    "status": {
+      "description": "status for this caller’s Captae workspace.",
+      "input": "noArgs",
+      "output": "toolResult"
+    },
+    "tasks": {
+      "description": "tasks for this caller’s Captae workspace.",
+      "input": "noArgs",
+      "output": "toolResult"
+    },
+    "task": {
+      "description": "task for this caller’s Captae workspace.",
+      "input": "id",
+      "output": "toolResult"
+    },
+    "cancel": {
+      "description": "cancel for this caller’s Captae workspace.",
+      "input": "id",
+      "output": "toolResult"
+    },
+    "presets": {
+      "description": "presets for this caller’s Captae workspace.",
+      "input": "noArgs",
+      "output": "toolResult"
+    },
+    "probe": {
+      "description": "probe for this caller’s Captae workspace.",
+      "input": "probeInput",
+      "output": "toolResult"
+    }
+  },
+  "storage": {
+    "ledger": {
+      "description": "Atomic JSON ledger under a SHA-256 namespace of trusted userId and Profile. Unfinished tasks become interrupted after restart.",
+      "model": "ledger",
+      "version": 1,
+      "scope": "ctx.paths.dataDir / sha256(JSON.stringify([run.identity.userId, run.identity.profile]))"
+    },
+    "preferences": {
+      "description": "Persisted user download defaults and assistant access.",
+      "model": "preferences",
+      "version": 1,
+      "scope": "ctx.paths.dataDir / sha256(JSON.stringify([run.identity.userId, run.identity.profile]))"
+    },
+    "customPresets": {
+      "description": "Persisted custom-presets.json recipe catalog.",
+      "model": "presetStore",
+      "version": 1,
+      "scope": "ctx.paths.dataDir / sha256(JSON.stringify([run.identity.userId, run.identity.profile]))"
+    }
+  },
+  "commands": {},
+  "actions": {},
+  "events": {},
+  "checkpoints": {}
+}

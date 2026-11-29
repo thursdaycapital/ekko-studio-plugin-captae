@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Send to Captae for Studio",
+  "version": "0.2.0",
+  "description": "Send a selected page or media link to your own Ekko Studio Captae workspace.",
+  "permissions": ["contextMenus", "storage", "activeTab"],
+  "background": { "service_worker": "worker.mjs", "type": "module" },
+  "options_ui": { "page": "settings.html", "open_in_tab": true },
+  "action": { "default_title": "Send this page to Captae" }
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captae · 连接 Studio</title>
+<link rel="stylesheet" href="settings.css">
+<script type="module" src="settings.mjs"></script>
+</head>
+<body>
+<main>
+  <h1>连接 Studio</h1>
+  <p>填入你用于登录 Ekko Studio 的地址。设置保存在这个浏览器中。</p>
+  <form>
+    <label for="studio">Studio 地址 · Studio address</label>
+    <input id="studio" type="url" placeholder="http://127.0.0.1:8748/" required maxlength="2048">
+    <button type="submit">保存 · Save</button>
+  </form>
+  <p id="status" role="status"></p>
+  <p>右键点击网页、链接、视频或图片，选择「发送到 Captae」。Studio 会预填链接，确认后开始下载。</p>
+  <p lang="en">Right-click a page, link or media item and choose Send to Captae. Review the link in Studio before starting a download.</p>
+</main>
+</body>
+</html>

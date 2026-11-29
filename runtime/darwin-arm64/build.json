@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "upstreamVersion": "0.3.0",
+  "upstreamCommit": "aa60a59af2c083d2f1b176f7d8ef7e244a255f28",
+  "platform": "darwin",
+  "arch": "arm64",
+  "rustTarget": null,
+  "sourceSha256": "854873537009818ac9afe80954e1a7565f12463f4d7b5ca2220da99ab171ae33",
+  "sha256": "d3865356ca8ca647e959540c1ebc463aa9e4551224e2078b60d2900cc5f6a1c3"
+}

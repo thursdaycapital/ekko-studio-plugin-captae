@@ -1,0 +1,21 @@
+[package]
+name = "captae-engine"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "AGPL-3.0-or-later"
+description = "Scoped headless Captae engine for the Ekko Studio plugin"
+
+[dependencies]
+anyhow = "1"
+captae-core = { path = "../vendor/Captae/crates/captae-core", default-features = false }
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["full"] }
+tokio-util = "0.7"
+
+[profile.release]
+strip = true
+lto = "thin"
+

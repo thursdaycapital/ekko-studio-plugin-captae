@@ -1,0 +1,51 @@
+
+> studio-plugin-captae@0.1.0 test
+> node --test tests/contracts.test.mjs tests/backend.test.mjs tests/client.test.mjs
+
+✔ trusted identity hashing is stable and partitions both user and Profile (2.301209ms)
+✔ operation validation rejects executable, output-path, file URL and language injection (3.562083ms)
+✔ native library and tasks are isolated across user and Profile (35.715958ms)
+✔ accepted tasks remain running until native completion, and native errors persist as failed (17.861625ms)
+✔ queued cancellation prevents native execution; running cancellation is confirmed (12.431416ms)
+✔ a refused native cancellation must not be reported as cancelled (15.626958ms)
+✔ persistent ledger never contains transport request ids while another task is accepted (13.559375ms)
+✔ completed task results survive restart; unfinished records become interrupted without replay (19.626875ms)
+✔ artifact reads are chunked and reject unlisted files, other identities and escaped symlinks (21.391542ms)
+✔ missing dependency metadata cannot report media engine ready (1.863417ms)
+✔ closing workbench rejects new requests, closes native engines and interrupts running tasks (8.380625ms)
+✔ completion racing with a refused cancellation preserves a terminal task result (25.63475ms)
+✔ large retained task metadata cannot prevent a later successful task from persisting (128.978375ms)
+✔ inactive workspace handles do not impose a lifetime limit of eight Profiles (4.385292ms)
+✔ closing a transport during asynchronous launch cannot leave a child process running (7.058584ms)
+✔ unsupported playlist selection is reported as a failure and its native waiting job is cancelled (13.48125ms)
+✔ manifest and client cover every current Studio locale (1.535667ms)
+▶ all 12 locales execute eight forms against the actual operation contracts (96 starts)
+  ✔ en (155.494167ms)
+  ✔ zh (25.902917ms)
+  ✔ zh-TW (37.126584ms)
+  ✔ ja (35.601ms)
+  ✔ ko (21.998333ms)
+  ✔ fr (26.78775ms)
+  ✔ es (24.9135ms)
+  ✔ de (18.013667ms)
+  ✔ pt (24.194ms)
+  ✔ ru (30.470167ms)
+  ✔ ar (19.233875ms)
+  ✔ tr (21.885125ms)
+✔ all 12 locales execute eight forms against the actual operation contracts (96 starts) (442.962208ms)
+✔ subtitle text preview joins authenticated chunks and preserves UTF-8 without executing markup (11.943042ms)
+✔ file download follows next-offset artifact pagination and exports every byte in order (13.305292ms)
+✔ invalid ranges, multiple single-item targets and credential-bearing URLs never start work (15.509042ms)
+✔ offline engines disable processing and missing library files cannot be selected (10.817042ms)
+✔ ready engines show the localized speech limitation without duplicating backend diagnostics (6.806041ms)
+✔ backend failures are visible and leave the form usable without success notices (8.550792ms)
+✔ published contract matches its authoring source and rejects undeclared input (7.28875ms)
+✔ official host entry registers tools/RPC, fails invalid tool input explicitly, and owns cleanup (15.052375ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1290.337042

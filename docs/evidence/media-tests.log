@@ -1,0 +1,14 @@
+
+> studio-plugin-captae@0.1.0 test:media
+> CAPTAE_NATIVE_TEST=1 node --test tests/media.test.mjs
+
+✔ real native media lifecycle: download, library, conversion, trim, concat, captions, sharing, cancel, persistence and isolation (11712.915708ms)
+ℹ Real local HTTP/yt-dlp/aria2c/FFmpeg/SQLite pipeline verified, including SRT bytes, ffprobe streams/durations, cancellation and restart persistence.
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11819.918375

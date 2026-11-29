@@ -1,0 +1,51 @@
+{
+  "name": "studio-plugin-captae",
+  "version": "0.2.0",
+  "type": "module",
+  "private": true,
+  "description": "Captae media workbench for Ekko Studio on macOS Apple Silicon.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thursdaycapital/ekko-studio-plugin-captae.git"
+  },
+  "scripts": {
+    "dev": "ekko-studio plugins dev .",
+    "harness:check": "node scripts/plugin-harness.mjs check",
+    "test": "node --test tests/contracts.test.mjs tests/backend.test.mjs tests/client.test.mjs tests/media-workspace.test.mjs tests/browser-companion.test.mjs tests/custom-presets.test.mjs",
+    "prepack": "npm run harness:check && npm test && npm run build --if-present && npm run harness:check",
+    "test:media": "CAPTAE_NATIVE_TEST=1 node --test tests/media.test.mjs",
+    "build:engine": "node scripts/build-engine.mjs",
+    "contracts": "node lib/schema.mjs",
+    "build": "node --check server.mjs && node --check client.mjs",
+    "test:host": "node --test tests/host.test.mjs"
+  },
+  "devDependencies": {
+    "@ekko-studio/plugin-sdk": "file:./sdk",
+    "jsdom": "^29.1.1"
+  },
+  "license": "AGPL-3.0-or-later",
+  "files": [
+    "plugin.json",
+    "plugin.harness.json",
+    "server.mjs",
+    "client.mjs",
+    "lib/",
+    "contracts/",
+    "runtime/",
+    "engine/",
+    "vendor/",
+    "assets/",
+    "sdk/",
+    "scripts/",
+    "tests/",
+    "docs/",
+    "licenses/",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "SOURCE.json",
+    "package.json",
+    "AGENTS.md",
+    "browser-companion/"
+  ]
+}

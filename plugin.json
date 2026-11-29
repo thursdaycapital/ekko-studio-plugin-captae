@@ -1,0 +1,136 @@
+{
+  "id": "captae",
+  "name": "Captae",
+  "description": "Download media, manage a private library, convert and trim clips, join videos, and extract subtitles on your Studio server. · macOS Apple Silicon",
+  "i18n": {
+    "en": {
+      "name": "Captae",
+      "description": "Download media, manage a private library, convert and trim clips, join videos, and extract subtitles on your Studio server. · macOS Apple Silicon",
+      "views": {
+        "workbench": "Media workbench"
+      }
+    },
+    "zh": {
+      "name": "Captae",
+      "description": "在 Studio 服务端下载媒体、管理独立素材库、转换格式、截取与拼接视频，并提取字幕和关键帧。 · macOS Apple Silicon",
+      "views": {
+        "workbench": "媒体工作台"
+      }
+    },
+    "zh-TW": {
+      "name": "Captae",
+      "description": "在 Studio 伺服器下載媒體、管理獨立素材庫、轉換格式、擷取與合併影片，並擷取字幕與關鍵影格。 · macOS Apple Silicon",
+      "views": {
+        "workbench": "媒體工作台"
+      }
+    },
+    "ja": {
+      "name": "Captae",
+      "description": "Studio サーバーでメディアを取得し、専用ライブラリの管理、形式変換、切り抜き、動画の結合、字幕やキーフレームの抽出を行います。 · macOS Apple Silicon",
+      "views": {
+        "workbench": "メディア作業室"
+      }
+    },
+    "ko": {
+      "name": "Captae",
+      "description": "Studio 서버에서 미디어를 다운로드하고 전용 라이브러리를 관리하며 형식 변환, 자르기, 합치기, 자막과 주요 프레임 추출을 수행합니다. · macOS Apple Silicon",
+      "views": {
+        "workbench": "미디어 작업실"
+      }
+    },
+    "fr": {
+      "name": "Captae",
+      "description": "Téléchargez des médias, gérez une bibliothèque privée, convertissez, découpez et assemblez des vidéos, puis extrayez sous-titres et images clés sur votre serveur Studio. · macOS Apple Silicon",
+      "views": {
+        "workbench": "Atelier média"
+      }
+    },
+    "es": {
+      "name": "Captae",
+      "description": "Descarga medios, gestiona una biblioteca privada, convierte, recorta y une vídeos, y extrae subtítulos y fotogramas en tu servidor Studio. · macOS Apple Silicon",
+      "views": {
+        "workbench": "Taller multimedia"
+      }
+    },
+    "de": {
+      "name": "Captae",
+      "description": "Medien herunterladen, eine private Bibliothek verwalten, Clips konvertieren, zuschneiden und verbinden sowie Untertitel und Schlüsselbilder auf dem Studio-Server extrahieren. · macOS Apple Silicon",
+      "views": {
+        "workbench": "Medienwerkstatt"
+      }
+    },
+    "pt": {
+      "name": "Captae",
+      "description": "Transfira conteúdos, organize uma biblioteca privada, converta, recorte e junte vídeos, e extraia legendas e fotogramas no servidor Studio. · macOS Apple Silicon",
+      "views": {
+        "workbench": "Oficina multimédia"
+      }
+    },
+    "ru": {
+      "name": "Captae",
+      "description": "Загружайте медиа, ведите личную библиотеку, конвертируйте, обрезайте и объединяйте видео, извлекайте субтитры и ключевые кадры на сервере Studio. · macOS Apple Silicon",
+      "views": {
+        "workbench": "Медиамастерская"
+      }
+    },
+    "ar": {
+      "name": "Captae",
+      "description": "نزّل الوسائط وأدر مكتبة خاصة وحوّل المقاطع واقصصها وادمجها واستخرج الترجمة النصية والإطارات الرئيسية على خادم Studio. · macOS Apple Silicon",
+      "views": {
+        "workbench": "ورشة الوسائط"
+      }
+    },
+    "tr": {
+      "name": "Captae",
+      "description": "Studio sunucunuzda medya indirin, özel kütüphanenizi yönetin, klipleri dönüştürün, kırpın, birleştirin ve altyazı ile anahtar kareleri çıkarın. · macOS Apple Silicon",
+      "views": {
+        "workbench": "Medya atölyesi"
+      }
+    }
+  },
+  "version": "0.2.0",
+  "apiVersion": 1,
+  "repository": "https://github.com/thursdaycapital/ekko-studio-plugin-captae",
+  "documentation": "https://github.com/thursdaycapital/ekko-studio-plugin-captae#readme",
+  "issues": "https://github.com/thursdaycapital/ekko-studio-plugin-captae/issues",
+  "license": "AGPL-3.0-or-later",
+  "keywords": [
+    "media",
+    "download",
+    "ffmpeg",
+    "subtitles",
+    "macos"
+  ],
+  "server": "server.mjs",
+  "client": "client.mjs",
+  "permissions": [
+    "ui",
+    "tools"
+  ],
+  "views": [
+    {
+      "id": "workbench",
+      "title": "Media workbench",
+      "slot": "page"
+    }
+  ],
+  "navigation": {
+    "main": [
+      {
+        "viewId": "workbench",
+        "icon": "assets/icon.png"
+      }
+    ],
+    "settings": [
+      {
+        "viewId": "workbench",
+        "icon": "assets/icon.png"
+      }
+    ]
+  },
+  "icon": "assets/icon.png",
+  "author": {
+    "name": "Captae Studio integration contributors"
+  },
+  "changelog": "https://github.com/thursdaycapital/ekko-studio-plugin-captae/releases"
+}

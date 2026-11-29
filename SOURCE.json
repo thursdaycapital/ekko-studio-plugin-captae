@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/sol1560/Captae",
+  "commit": "aa60a59af2c083d2f1b176f7d8ef7e244a255f28",
+  "version": "0.3.0",
+  "license": "AGPL-3.0-or-later",
+  "source": "vendor/Captae",
+  "bridge": "engine",
+  "build": "npm run build:engine",
+  "note": "Independent Ekko Studio integration. External media tools are not bundled."
+}

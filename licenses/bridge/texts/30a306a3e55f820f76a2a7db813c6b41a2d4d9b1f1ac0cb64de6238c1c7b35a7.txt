@@ -1,0 +1,15 @@
+cx448 0.1.1
+
+Cargo.toml declares: license = "BSD-3-Clause"
+Repository: https://github.com/dignifiedquire/cx448
+Published crate source commit: 58785c9ea154f646d03ccec4185f0a1ffa1c67e5
+
+The crates.io archive and that exact repository source tree contain no standalone LICENSE file. No original LICENSE text is claimed here. Copyright statements extracted verbatim from the published source follow. The source is preserved unchanged in the crates.io archive; exact archive identity is in engine/Cargo.lock.
+
+src/curve/montgomery.rs:
+// Copyright (c) 2016-2019 Isis Lovecruft, Henry de Valence
+// Copyright (c) 2020 Kevaundray Wedderburn
+
+src/macros.rs:
+// Copyright (c) 2016-2021 isis agora lovecruft
+// Copyright (c) 2016-2019 Henry de Valence
